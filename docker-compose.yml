@@ -1,54 +1,53 @@
+version: '3.8'
+
 services:
+  # Service: web
   web:
     build: .
+    container_name: fastapi_calculator_12
     ports:
-      - "8000:8000"
+      - "8001:8000"
     volumes:
       - .:/app
     environment:
       PYTHONDONTWRITEBYTECODE: 1
       PYTHONUNBUFFERED: 1
       DATABASE_URL: postgresql://postgres:postgres@db:5432/fastapi_db
-      TEST_DATABASE_URL: postgresql://postgres:postgres@db:5432/fastapi_test_db
-      JWT_SECRET_KEY: "super-secret-key-for-jwt-min-32-chars"
-      JWT_REFRESH_SECRET_KEY: "super-refresh-secret-key-min-32-chars"
-      ACCESS_TOKEN_EXPIRE_MINUTES: 30
-      REFRESH_TOKEN_EXPIRE_DAYS: 7
-      BCRYPT_ROUNDS: 12
-    command: >
-      sh -c "uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
     depends_on:
-      db:
-        condition: service_healthy
+      - db
     networks:
       - app-network
 
+  # Service: db (PostgreSQL)
   db:
     image: postgres:17
+    container_name: postgres_assignment12
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: fastapi_db
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d fastapi_db"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
       - app-network
 
+  # Service: pgadmin
   pgadmin:
-    image: dpage/pgadmin4
+    image: dpage/pgadmin4  # Updated to a newer version
+    container_name: pgadmin_12
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@example.com
       PGADMIN_DEFAULT_PASSWORD: admin
     ports:
-      - "5050:80"
+      - "5051:80"
     volumes:
       - pgadmin_data:/var/lib/pgadmin
     depends_on:
