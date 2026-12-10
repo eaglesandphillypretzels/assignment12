@@ -1,0 +1,6 @@
+# CVE-2025-47273: setuptools < 78.1.1 path traversal
+# False positive. Trivy reads it from the Python base image's bundled SBOM, which
+# lists the setuptools version CPython was built with. The setuptools actually
+# installed in this image is 84.2.1 (Trivy reports it clean), and the Dockerfile
+# requires setuptools >= 78.1.1. Re-check when the base image is updated.
+CVE-2025-47273
