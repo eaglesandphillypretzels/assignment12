@@ -6,7 +6,7 @@ services:
     build: .
     container_name: fastapi_calculator_12
     ports:
-      - "8001:8000"
+      - "8000:8000"
     volumes:
       - .:/app
     environment:
