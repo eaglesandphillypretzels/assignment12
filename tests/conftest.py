@@ -7,9 +7,9 @@ from contextlib import contextmanager
 
 import pytest
 import requests
-from faker import Faker
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
+from faker import Faker
 from playwright.sync_api import sync_playwright, Browser, Page
 
 from app.database import Base, get_engine, get_sessionmaker
