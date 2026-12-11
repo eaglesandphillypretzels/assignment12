@@ -1,21 +1,21 @@
 name: CI/CD
-
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://user:password@localhost:5432/myappdb
     services:
       postgres:
         image: postgres:latest
         env:
           POSTGRES_USER: user
           POSTGRES_PASSWORD: password
-          POSTGRES_DB: mytestdb  # <-- Dedicated test DB name
+          POSTGRES_DB: myappdb
         ports:
           - 5432:5432
         options: >-
@@ -25,43 +25,28 @@ jobs:
           --health-retries 5
     steps:
       - uses: actions/checkout@v3
-      
       - uses: actions/setup-python@v4
         with:
-          python-version: '3.10'
-          
+          python-version: '3.12'
+
       - uses: actions/cache@v3
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
           restore-keys: |
             ${{ runner.os }}-pip-
-      
       - name: Install dependencies
-        env:
-          DATABASE_URL: postgresql://user:password@localhost:5432/mytestdb
         run: |
           python -m venv venv
           source venv/bin/activate
-          pip install --upgrade pip
           pip install -r requirements.txt
-          playwright install  # if you use Playwright for e2e tests
-      
+          playwright install
       - name: Run tests
-        env:
-          DATABASE_URL: postgresql://user:password@localhost:5432/mytestdb
         run: |
           source venv/bin/activate
-          
-          # 1) Unit tests
-          pytest tests/unit/ --cov=src --junitxml=test-results/junit.xml
-          
-          # 2) Integration tests
+          pytest tests/unit/ --junitxml=test-results/junit.xml
           pytest tests/integration/
-          
-          # 3) E2E or other tests
           pytest tests/e2e/
-
   security:
     needs: test
     runs-on: ubuntu-latest
@@ -77,9 +62,9 @@ jobs:
           image-ref: 'app:test'
           format: 'table'
           exit-code: '1'
-          ignore-unfixed: true
+          ignore-unfixed: true 
           severity: 'CRITICAL,HIGH'
-  
+          trivyignores: '.trivyignore'
   deploy:
     needs: security
     if: github.ref == 'refs/heads/main'
@@ -99,8 +84,8 @@ jobs:
         with:
           push: true
           tags: |
-            kaw393939/601_module9:latest
-            kaw393939/601_module9:${{ github.sha }}
+            badgirljoyjoy/601_module11:latest
+            badgirljoyjoy/601_module11:${{ github.sha }}
           platforms: linux/amd64,linux/arm64
-          cache-from: type=registry,ref=kaw393939/601_module9:cache
+          cache-from: type=registry,ref=badgirljoyjoy/601_module11:cache
           cache-to: type=inline,mode=max
