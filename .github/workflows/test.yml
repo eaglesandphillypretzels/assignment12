@@ -84,8 +84,8 @@ jobs:
         with:
           push: true
           tags: |
-            badgirljoyjoy/601_module11:latest
-            badgirljoyjoy/601_module11:${{ github.sha }}
+            badgirljoyjoy/601_module12:latest
+            badgirljoyjoy/601_module12:${{ github.sha }}
           platforms: linux/amd64,linux/arm64
-          cache-from: type=registry,ref=badgirljoyjoy/601_module11:cache
+          cache-from: type=registry,ref=badgirljoyjoy/601_module12:cache
           cache-to: type=inline,mode=max
