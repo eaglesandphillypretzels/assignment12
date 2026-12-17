@@ -139,7 +139,7 @@ def create_calculation(
             user_id=current_user.id,
             inputs=calculation_data.inputs,
         )
-        new_calculation.result = new_calculation.get_result()
+        new_calculation.get_result()
 
         # Persist the calculation to the database.
         db.add(new_calculation)
