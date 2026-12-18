@@ -88,6 +88,21 @@ class CalculationUpdate(BaseModel):
         min_items=2
     )
 
+    type: Optional[CalculationType] = Field(
+        None, description="New calculation type (optional)", example="multiplication"
+    )
+
+    @field_validator("type", mode="before")
+    @classmethod
+    def normalize_type(cls, v):
+        if v is None:
+            return v
+        allowed = {e.value for e in CalculationType}
+        if not isinstance(v, str) or v.lower() not in allowed:
+            raise ValueError(f"Type must be one of: {', '.join(sorted(allowed))}")
+        return v.lower()
+
+
     @model_validator(mode='after')
     def validate_inputs(self) -> "CalculationUpdate":
         """Validate the inputs if they are being updated"""

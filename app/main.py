@@ -7,7 +7,7 @@ from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import get_current_active_user
-from app.models.calculation import Calculation
+from app.models.calculation import Calculation, compute_result
 from app.models.user import User
 from app.schemas.calculation import CalculationBase, CalculationResponse, CalculationUpdate
 from app.schemas.token import TokenResponse
@@ -201,13 +201,20 @@ def update_calculation(
     if not calculation:
         raise HTTPException(status_code=404, detail="Calculation not found.")
 
-    if calculation_update.inputs is not None:
-        calculation.inputs = calculation_update.inputs
-        calculation.result = calculation.get_result()
-    calculation.updated_at = datetime.utcnow()
+    new_type = calculation_update.type.value if calculation_update.type else calculation.type
+    new_inputs = calculation_update.inputs if calculation_update.inputs is not None else calculation.inputs
+    try:
+        compute_result(new_type, new_inputs)  # e.g. type=division with an existing 0 input
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+    db.query(Calculation).filter(Calculation.id == calc_uuid).update(
+        {"type": new_type, "inputs": new_inputs, "updated_at": datetime.utcnow()},
+        synchronize_session=False,
+    )
     db.commit()
-    db.refresh(calculation)
-    return calculation
+    db.expunge(calculation)
+    return db.query(Calculation).filter(Calculation.id == calc_uuid).first()
 
 # Delete a Calculation
 @app.delete("/calculations/{calc_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["calculations"])
@@ -226,9 +233,7 @@ def delete_calculation(
     ).first()
     if not calculation:
         raise HTTPException(status_code=404, detail="Calculation not found.")
-    db.delete(calculation)
-    db.commit()
-    return None
+
 
 # ------------------------------------------------------------------------------
 # Main Block to Run the Server
