@@ -186,6 +186,7 @@ def get_calculation(
         raise HTTPException(status_code=404, detail="Calculation not found.")
     return calculation
 
+
 # Edit / Update a Calculation
 @app.put("/calculations/{calc_id}", response_model=CalculationResponse, tags=["calculations"])
 def update_calculation(
@@ -238,6 +239,8 @@ def delete_calculation(
     if not calculation:
         raise HTTPException(status_code=404, detail="Calculation not found.")
 
+db.delete(calculation)
+db.commit()
 
 # ------------------------------------------------------------------------------
 # Main Block to Run the Server
