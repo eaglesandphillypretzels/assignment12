@@ -1,3 +1,5 @@
+https://hub.docker.com/repository/docker/badgirljoyjoy/601_module12/general
+
 # Assignment 12: User Auth & Calculation CRUD API
 
 This project implements a FastAPI backend with user registration/login (JWT authentication) and CRUD (BREAD) operations for calculations. It includes comprehensive integration tests and a CI/CD pipeline via GitHub Actions that builds and pushes a Docker image to Docker Hub.
