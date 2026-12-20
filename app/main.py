@@ -64,6 +64,7 @@ def register(user_create: UserCreate, db: Session = Depends(get_db)):
 # ------------------------------------------------------------------------------
 
 @app.post("/users/login", response_model=TokenResponse, status_code=status.HTTP_200_OK, tags=["users"])
+@app.post("/auth/login", response_model=TokenResponse, status_code=status.HTTP_200_OK, tags=["auth"])
 def login_json(user_login: UserLogin, db: Session = Depends(get_db)):
     """Login with JSON payload"""
     auth_result = User.authenticate(db, user_login.username, user_login.password)
@@ -97,6 +98,7 @@ def login_json(user_login: UserLogin, db: Session = Depends(get_db)):
         is_active=user.is_active,
         is_verified=user.is_verified
     )
+    
 
 @app.post("/auth/token", tags=["auth"])
 def login_form(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
