@@ -152,7 +152,7 @@ class User(Base):
         Returns:
             dict: Authentication result with tokens and user data, or None if authentication fails
         """
-        user = db_session.query(cls).filter(
+        user = db.query(cls).filter(
             or_(cls.username == username_or_email, cls.email == username_or_email)
         ).first()
 
