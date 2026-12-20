@@ -1,3 +1,26 @@
+# Assignment 12: User Auth & Calculation CRUD API
+
+This project implements a FastAPI backend with user registration/login (JWT authentication) and CRUD (BREAD) operations for calculations. It includes comprehensive integration tests and a CI/CD pipeline via GitHub Actions that builds and pushes a Docker image to Docker Hub.
+
+## 🚀 Features
+- **User Endpoints**: Register (`POST /users/register`) and Login (`POST /users/login`) with secure password hashing (bcrypt) and JWT token generation.
+- **Calculation Endpoints (BREAD)**:
+  - Browse: `GET /calculations`
+  - Read: `GET /calculations/{id}`
+  - Edit: `PUT /calculations/{id}`
+  - Add: `POST /calculations`
+  - Delete: `DELETE /calculations/{id}`
+- **Integration Tests**: Pytest suite covering user auth flows and calculation CRUD operations.
+- **CI/CD**: GitHub Actions workflow that runs tests, performs security scanning (Trivy), and deploys to Docker Hub.
+
+## 🛠️ Local Development & Testing
+
+### Prerequisites
+- Python 3.10+
+- PostgreSQL database
+- Docker & Docker Compose (optional, for containerized testing)
+
+
 # 📦 Project Setup
 
 ---
