@@ -239,8 +239,8 @@ def delete_calculation(
     if not calculation:
         raise HTTPException(status_code=404, detail="Calculation not found.")
 
-db.delete(calculation)
-db.commit()
+    db.delete(calculation)
+    db.commit()
 
 # ------------------------------------------------------------------------------
 # Main Block to Run the Server
